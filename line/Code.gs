@@ -1,6 +1,8 @@
 // LINE BOT Webhook for Google Apps Script
 
-var LINE_REPLY_URL = 'p/XnVZNPnnZpE02cXbzndndHdFrGQlL55UGPMyVK+A7Bm73bRpqxa+c0N3agaBy0QTTh6IGmo1XWGEo5WDS0v/HdACcAJoHctfJBiAImcxelm8rpFjwqBUetsILG/eD+hyOuAkojtlZA5iFD9mokGQdB04t89/1O/w1cDnyilFU=';
+var LINE_REPLY_URL = 'https://api.line.me/v2/bot/message/reply';
+var LINE_CHANNEL_ACCESS_TOKEN = 'p9yAItuNnAIGsM8yJlpvKub0jq3lQTME6VY0mwMCfLXC8oKXE33F/bWVLcbFnM+dQTTh6IGmo1XWGEo5WDS0v/HdACcAJoHctfJBiAImcxd5d0ejAtBpET+NOFQerm/B9wgOXRLjui2tVpiAJst/JgdB04t89/1O/w1cDnyilFU=';
+var LINE_CHANNEL_SECRET = '請填入 LINE Channel secret';
 
 function doGet() {
   return ContentService
@@ -16,7 +18,6 @@ function doPost(e) {
       return webhookResponse(false, 'Empty request body');
     }
 
-    // Optional but recommended: set LINE_CHANNEL_SECRET in Script Properties.
     if (!validLineSignature(rawBody, e)) {
       return webhookResponse(false, 'Invalid LINE signature');
     }
@@ -76,18 +77,15 @@ function getReceivedText(message) {
 }
 
 function replyToLine(replyToken, text) {
-  var accessToken = PropertiesService.getScriptProperties()
-    .getProperty('LINE_CHANNEL_ACCESS_TOKEN');
-
-  if (!accessToken) {
-    throw new Error('Please set LINE_CHANNEL_ACCESS_TOKEN in Script Properties');
+  if (!LINE_CHANNEL_ACCESS_TOKEN || LINE_CHANNEL_ACCESS_TOKEN.indexOf('請填入') === 0) {
+    throw new Error('Please set LINE_CHANNEL_ACCESS_TOKEN in Code.gs');
   }
 
   var response = UrlFetchApp.fetch(LINE_REPLY_URL, {
     method: 'post',
     contentType: 'application/json',
     headers: {
-      Authorization: 'Bearer ' + accessToken
+      Authorization: 'Bearer ' + LINE_CHANNEL_ACCESS_TOKEN
     },
     payload: JSON.stringify({
       replyToken: replyToken,
@@ -102,11 +100,7 @@ function replyToLine(replyToken, text) {
 }
 
 function validLineSignature(rawBody, e) {
-  var properties = PropertiesService.getScriptProperties();
-  var channelSecret = properties.getProperty('LINE_CHANNEL_SECRET');
-
-  // Signature check is disabled until LINE_CHANNEL_SECRET is configured.
-  if (!channelSecret) {
+  if (!LINE_CHANNEL_SECRET || LINE_CHANNEL_SECRET.indexOf('請填入') === 0) {
     return true;
   }
 
@@ -122,7 +116,7 @@ function validLineSignature(rawBody, e) {
 
   var digest = Utilities.computeHmacSignature(
     Utilities.MacAlgorithm.HMAC_SHA_256,
-    channelSecret,
+    LINE_CHANNEL_SECRET,
     rawBody,
     Utilities.Charset.UTF_8
   );
